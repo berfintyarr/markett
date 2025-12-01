@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Modern Alışveriş</title>
+
+<style>
+    body{
+        margin:0;
+        font-family: "Poppins", sans-serif;
+        background:#f5f7fa;
+    }
+
+    /* Üst Menü */
+    header{
+        width:100%;
+        background:white;
+        padding:15px 40px;
+        display:flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow:0 4px 15px rgba(0,0,0,0.1);
+        position:sticky;
+        top:0;
+        z-index:100;
+    }
+
+    .logo{
+        font-size:24px;
+        font-weight:700;
+        color:#333;
+    }
+
+    .search-box{
+        width:40%;
+        display:flex;
+        align-items:center;
+        background:#f1f1f1;
+        padding:8px 15px;
+        border-radius:25px;
+    }
+
+    .search-box input{
+        width:100%;
+        border:none;
+        background:transparent;
+        padding:8px;
+        font-size:16px;
+        outline:none;
+    }
+
+    .cart-btn{
+        background:#4a90e2;
+        color:white;
+        padding:10px 20px;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:16px;
+        transition:0.3s ease;
+    }
+
+    .cart-btn:hover{ background:#6bb2ff; }
+
+    /* Ürünler */
+    .container{
+        display:grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap:30px;
+        padding:40px;
+    }
+
+    .card{
+        background:white;
+        border-radius:20px;
+        padding:20px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.1);
+        text-align:center;
+        transition:0.3s;
+    }
+    .card:hover{ transform:translateY(-5px); }
+
+    .card img{
+        width:100%;
+        border-radius:12px;
+    }
+
+    .old-price{
+        text-decoration: line-through;
+        color:#888;
+        font-size:14px;
+    }
+
+    .new-price{
+        font-size:22px;
+        color:#4a90e2;
+        font-weight:bold;
+        display:block;
+        margin:5px 0 15px 0;
+    }
+
+    .buy-btn{
+        background:#4a90e2;
+        color:white;
+        padding:10px 20px;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        transition:0.2s;
+    }
+    .buy-btn:hover{ background:#6bb2ff; }
+
+    /* Sepet Paneli */
+    #cartPanel{
+        position:fixed;
+        right:-400px;
+        top:0;
+        width:350px;
+        height:100%;
+        background:white;
+        box-shadow:-4px 0 20px rgba(0,0,0,0.2);
+        padding:20px;
+        transition:0.4s;
+        z-index:999;
+    }
+
+    #cartPanel.active{
+        right:0;
+    }
+
+    .cart-item{
+        background:#f1f1f1;
+        padding:10px;
+        border-radius:8px;
+        margin-bottom:10px;
+    }
+
+    .pay-btn{
+        width:100%;
+        padding:12px;
+        margin-top:20px;
+        background:#27ae60;
+        color:white;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:18px;
+    }
+    .pay-btn:hover{ background:#34d27b; }
+
+    /* Ödeme Modalı */
+    #paymentModal{
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:100%;
+        background:rgba(0,0,0,0.5);
+        display:none;
+        justify-content:center;
+        align-items:center;
+    }
+
+    .payment-box{
+        width:350px;
+        background:white;
+        padding:30px;
+        border-radius:15px;
+        text-align:center;
+        box-shadow:0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .close-btn{
+        background:red;
+        color:white;
+        padding:10px 20px;
+        margin-top:20px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+    }
+
+    .card img{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+    border-radius:12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">E-Market</div>
+
+    <!-- 🔍 ARAMA ÇUBUĞU -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Ürün ara..." onkeyup="searchProduct()">
+    </div>
+
+    <button class="cart-btn" onclick="toggleCart()">🛒 Sepet</button>
+</header>
+
+<!-- Ürünler -->
+<div class="container" id="productContainer">
+
+    <div class="card" data-name="apple ipad 10">
+        <img src="../images/10.jpg">
+        <h2>APPLE IPAD 10</h2>
+        <span class="old-price">$60,000</span>
+        <span class="new-price">$40,000</span>
+        <button class="buy-btn" onclick="addToCart('APPLE IPAD 10', 40000)">Sepete Ekle</button>
+    </div>
+
+    <div class="card" data-name="apple ipad 11">
+        <img src="../images/11.jpg">
+        <h2>APPLE IPAD 11</h2>
+        <span class="old-price">$80,000</span>
+        <span class="new-price">$60,000</span>
+        <button class="buy-btn" onclick="addToCart('APPLE IPAD 11', 60000)">Sepete Ekle</button>
+    </div>
+
+    <div class="card" data-name="apple ipad 12">
+        <img src="../images/12.png">
+        <h2>APPLE IPAD 12</h2>
+        <span class="old-price">$100,000</span>
+        <span class="new-price">$80,000</span>
+        <button class="buy-btn" onclick="addToCart('APPLE IPAD 12', 80000)">Sepete Ekle</button>
+    </div>
+
+    <div class="card" data-name="apple ipad 13">
+        <img src="../images/13.jpg">
+        <h2>APPLE IPAD 13</h2>
+        <span class="old-price">$120,000</span>
+        <span class="new-price">$80,000</span>
+        <button class="buy-btn" onclick="addToCart('APPLE IPAD 13', 80000)">Sepete Ekle</button>
+    </div>
+
+</div>
+
+<!-- Sepet Paneli -->
+<div id="cartPanel">
+    <h2>Sepetiniz</h2>
+    <div id="cartItems"></div>
+
+    <h3>Toplam: <span id="totalPrice">0</span> ₺</h3>
+    <button class="pay-btn" onclick="openPayment()">Ödeme Yap</button>
+</div>
+
+<!-- Ödeme Modalı -->
+<div id="paymentModal">
+    <div class="payment-box">
+        <h2>Ödeme Ekranı</h2>
+        <p>Kredi kartı bilgileriniz alınıyormuş gibi 🙂</p>
+        <button class="close-btn" onclick="closePayment()">Kapat</button>
+    </div>
+</div>
+
+<script>
+
+    /* 🔍 Arama Fonksiyonu */
+    function searchProduct() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        let products = document.querySelectorAll(".card");
+
+        products.forEach(card => {
+            let name = card.getAttribute("data-name");
+            card.style.display = name.includes(input) ? "block" : "none";
+        });
+    }
+
+    /* Sepet İşlemleri */
+    function addToCart(name, price){
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        cart.push({name, price});
+        localStorage.setItem("cart", JSON.stringify(cart));
+        loadCart();
+    }
+
+    function loadCart(){
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let html = "";
+        let total = 0;
+
+        cart.forEach(item => {
+            html += `<div class="cart-item">${item.name} - ${item.price} ₺</div>`;
+            total += item.price;
+        });
+
+        document.getElementById("cartItems").innerHTML = html;
+        document.getElementById("totalPrice").innerText = total;
+    }
+
+    function toggleCart(){
+        document.getElementById("cartPanel").classList.toggle("active");
+        loadCart();
+    }
+
+    function openPayment(){
+        document.getElementById("paymentModal").style.display = "flex";
+    }
+
+    function closePayment(){
+        document.getElementById("paymentModal").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
+
